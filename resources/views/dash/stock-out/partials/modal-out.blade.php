@@ -166,6 +166,9 @@
         }
 
         qtyEl.addEventListener('input', function() {
+            if (/^0\d/.test(qtyEl.value)) {
+                qtyEl.value = String(parseInt(qtyEl.value, 10));
+            }
             const val = parseInt(qtyEl.value, 10);
             if (val > maxQty) {
                 qtyEl.value = maxQty;

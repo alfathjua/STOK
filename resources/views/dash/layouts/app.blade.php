@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Beranda') | JaStock</title>
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
     @stack('head')
 </head>
 
@@ -47,21 +47,28 @@
 
     @php
         $user = auth()->user();
-        $menuItems = [
-            ['route' => 'dashboard', 'label' => 'Beranda', 'icon' => 'home'],
-            ['route' => 'stock-in.index', 'label' => 'Input Stok Masuk', 'icon' => 'in'],
-            ['route' => 'stock.index', 'label' => 'Stok Gudang', 'icon' => 'box'],
-            [
-                'route' => 'stock-out.index',
-                'label' => 'Input Stok Keluar',
-                'icon' => 'out',
-                'children' => [['route' => 'stock-out.history', 'label' => 'Riwayat Keluar', 'icon' => 'history']],
-            ],
-        ];
 
-        if ($user->role === 'director') {
-            $menuItems[] = ['route' => 'foreman.index', 'label' => 'Data Mandor', 'icon' => 'foreman'];
-            $menuItems[] = ['route' => 'track.index', 'label' => 'Lacak Aktivitas', 'icon' => 'track'];
+        if ($user->role === 'team') {
+            $menuItems = [
+                ['route' => 'team.dashboard', 'label' => 'Beranda', 'icon' => 'home'],
+            ];
+        } else {
+            $menuItems = [
+                ['route' => 'dashboard', 'label' => 'Beranda', 'icon' => 'home'],
+                ['route' => 'stock-in.index', 'label' => 'Input Stok Masuk', 'icon' => 'in'],
+                ['route' => 'stock.index', 'label' => 'Stok Gudang', 'icon' => 'box'],
+                [
+                    'route' => 'stock-out.index',
+                    'label' => 'Input Stok Keluar',
+                    'icon' => 'out',
+                    'children' => [['route' => 'stock-out.history', 'label' => 'Riwayat Keluar', 'icon' => 'history']],
+                ],
+            ];
+
+            if ($user->role === 'director') {
+                $menuItems[] = ['route' => 'foreman.index', 'label' => 'Data Mandor', 'icon' => 'foreman'];
+                $menuItems[] = ['route' => 'track.index', 'label' => 'Lacak Aktivitas', 'icon' => 'track'];
+            }
         }
 
         $icons = [
@@ -228,27 +235,57 @@
 
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40">
         <div class="flex items-stretch justify-around">
-            <a href="{{ route('dashboard') }}"
-                class="flex flex-col items-center gap-1 py-2.5 px-2 flex-1 min-w-0 transition
-                  {{ request()->routeIs('dashboard') ? 'text-blue-600' : 'text-slate-400' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+
+            @php
+                $isHomeActive = request()->routeIs('dashboard') || request()->routeIs('team.dashboard');
+                $homeRoute = $user->role === 'team' ? route('team.dashboard') : route('dashboard');
+            @endphp
+
+            {{-- Beranda --}}
+            <a href="{{ $homeRoute }}"
+                class="relative flex flex-col items-center gap-1 py-2.5 px-2 flex-1 min-w-0 transition
+                  {{ $isHomeActive ? 'text-blue-700' : 'text-slate-400 hover:text-blue-600' }}">
+                @if ($isHomeActive)
+                    <span class="absolute top-0 inset-x-1/4 h-0.5 rounded-b-full bg-blue-600"></span>
+                @endif
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    stroke-width="{{ $isHomeActive ? '2' : '1.5' }}"
                     stroke="currentColor" class="w-6 h-6">
                     {!! $icons['home'] !!}
                 </svg>
-                <span class="text-[10px] font-medium leading-none">Beranda</span>
+                <span class="text-[10px] leading-none {{ $isHomeActive ? 'font-bold' : 'font-medium' }}">Beranda</span>
             </a>
 
-            <form action="{{ route('logout') }}" method="POST" class="flex-1 flex">
-                @csrf
-                <button type="button" onclick="confirmLogout()"
-                    class="w-full flex flex-col items-center gap-1 py-2.5 px-2 text-slate-400 hover:text-red-500 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            @if (in_array($user->role, ['director', 'foreman']))
+                @php
+                    $isHistoryActive = request()->routeIs('stock-out.history');
+                @endphp
+                {{-- Riwayat Keluar --}}
+                <a href="{{ route('stock-out.history') }}"
+                    class="relative flex flex-col items-center gap-1 py-2.5 px-2 flex-1 min-w-0 transition
+                      {{ $isHistoryActive ? 'text-blue-700' : 'text-slate-400 hover:text-blue-600' }}">
+                    @if ($isHistoryActive)
+                        <span class="absolute top-0 inset-x-1/4 h-0.5 rounded-b-full bg-blue-600"></span>
+                    @endif
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="{{ $isHistoryActive ? '2' : '1.5' }}"
                         stroke="currentColor" class="w-6 h-6">
-                        {!! $icons['logout'] !!}
+                        {!! $icons['history'] !!}
                     </svg>
-                    <span class="text-[10px] font-medium leading-none">Log Out</span>
-                </button>
-            </form>
+                    <span class="text-[10px] leading-none {{ $isHistoryActive ? 'font-bold' : 'font-medium' }}">Riwayat</span>
+                </a>
+            @endif
+
+            {{-- Logout --}}
+            <button type="button" onclick="confirmLogout()"
+                class="flex flex-col items-center gap-1 py-2.5 px-2 flex-1 min-w-0 text-slate-400 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-6 h-6">
+                    {!! $icons['logout'] !!}
+                </svg>
+                <span class="text-[10px] font-medium leading-none">Log Out</span>
+            </button>
+
         </div>
     </nav>
 

@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JaStock | CV. Jada Team Sedaya</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>JaStock | CV. Jasa Team Sedaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes fadeInUp {
             from {
@@ -73,7 +73,7 @@
     </h1>
 
     <p class="fade-up-d2 text-slate-300 text-base sm:text-lg tracking-wide">
-        CV. Jada Team Sedaya
+        CV. Jasa Team Sedaya
     </p>
 
     <div class="absolute bottom-0 left-0 right-0 h-1 bg-blue-950/60">

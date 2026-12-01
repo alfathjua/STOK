@@ -14,15 +14,15 @@
                 <div id="summaryTrack" class="flex transition-transform duration-500 ease-in-out">
 
                     <div class="min-w-full px-0.5">
-                        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+                        <div class="bg-blue-600 rounded-xl p-4 flex items-center justify-between">
                             <div>
-                                <p class="text-xs text-slate-500">Stok Masuk</p>
-                                <p class="text-2xl font-bold text-slate-800 mt-1">128</p>
-                                <p class="text-[11px] text-slate-400 mt-1.5">Bulan ini &middot; <span
-                                        class="text-green-600 font-medium">+12%</span></p>
+                                <p class="text-xs text-blue-200">Stok Masuk</p>
+                                <p class="text-2xl font-bold text-white mt-1">128</p>
+                                <p class="text-[11px] text-blue-200 mt-1.5">Bulan ini &middot; <span
+                                        class="text-green-300 font-medium">+12%</span></p>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="w-10 h-10 text-blue-200">
+                                stroke="currentColor" class="w-10 h-10 text-blue-400">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M12 3v13.5m0 0 4.5-4.5m-4.5 4.5L7.5 12" />
                             </svg>
@@ -30,15 +30,15 @@
                     </div>
 
                     <div class="min-w-full px-0.5">
-                        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+                        <div class="bg-blue-600 rounded-xl p-4 flex items-center justify-between">
                             <div>
-                                <p class="text-xs text-slate-500">Stok Gudang</p>
-                                <p class="text-2xl font-bold text-slate-800 mt-1">856</p>
-                                <p class="text-[11px] text-slate-400 mt-1.5">Total item &middot; <span
-                                        class="text-slate-600 font-medium">tersedia</span></p>
+                                <p class="text-xs text-blue-200">Stok Gudang</p>
+                                <p class="text-2xl font-bold text-white mt-1">856</p>
+                                <p class="text-[11px] text-blue-200 mt-1.5">Total item &middot; <span
+                                        class="text-white font-medium">tersedia</span></p>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="w-10 h-10 text-slate-200">
+                                stroke="currentColor" class="w-10 h-10 text-blue-400">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
                             </svg>
@@ -46,15 +46,15 @@
                     </div>
 
                     <div class="min-w-full px-0.5">
-                        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+                        <div class="bg-blue-600 rounded-xl p-4 flex items-center justify-between">
                             <div>
-                                <p class="text-xs text-slate-500">Stok Keluar</p>
-                                <p class="text-2xl font-bold text-slate-800 mt-1">72</p>
-                                <p class="text-[11px] text-slate-400 mt-1.5">Bulan ini &middot; <span
-                                        class="text-red-500 font-medium">-8%</span></p>
+                                <p class="text-xs text-blue-200">Stok Keluar</p>
+                                <p class="text-2xl font-bold text-white mt-1">72</p>
+                                <p class="text-[11px] text-blue-200 mt-1.5">Bulan ini &middot; <span
+                                        class="text-red-300 font-medium">-8%</span></p>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="w-10 h-10 text-blue-200">
+                                stroke="currentColor" class="w-10 h-10 text-blue-400">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M12 16.5V3m0 0 4.5 4.5M12 3 7.5 7.5" />
                             </svg>
@@ -64,9 +64,9 @@
                 </div>
 
                 <div class="flex justify-center gap-1.5 mt-2">
-                    <span class="slider-dot w-1.5 h-1.5 rounded-full bg-blue-600 transition-all duration-300"></span>
-                    <span class="slider-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></span>
-                    <span class="slider-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></span>
+                    <span class="slider-dot w-3 h-1.5 rounded-full bg-white transition-all duration-300"></span>
+                    <span class="slider-dot w-1.5 h-1.5 rounded-full bg-blue-300 transition-all duration-300"></span>
+                    <span class="slider-dot w-1.5 h-1.5 rounded-full bg-blue-300 transition-all duration-300"></span>
                 </div>
             </div>
 
@@ -209,9 +209,9 @@
                     current = (idx + total) % total;
                     track.style.transform = `translateX(-${current * 100}%)`;
                     dots.forEach((d, i) => {
-                        d.classList.toggle('bg-blue-600', i === current);
+                        d.classList.toggle('bg-white', i === current);
                         d.classList.toggle('w-3', i === current);
-                        d.classList.toggle('bg-slate-300', i !== current);
+                        d.classList.toggle('bg-blue-300', i !== current);
                         d.classList.toggle('w-1.5', i !== current);
                     });
                 }

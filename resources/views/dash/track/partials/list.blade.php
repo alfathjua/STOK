@@ -48,6 +48,8 @@
                 $origin = $isJson && isset($decoded['origin']) ? $decoded['origin'] : null;
                 $company = $isJson && isset($decoded['company']) ? $decoded['company'] : null;
                 $singleItem = $isJson && isset($decoded['item_name']) ? $decoded : null;
+                $stockOutId = $isJson && isset($decoded['stock_out_id']) ? (int) $decoded['stock_out_id'] : null;
+                $stockOutForPhoto = $stockOutId ? ($arrivalPhotos[$stockOutId] ?? null) : null;
             @endphp
 
             <div
@@ -148,6 +150,43 @@
                             {{ $log->created_at->translatedFormat('d M Y, H:i') }}
                         </span>
                     </div>
+
+                    @if ($stockOutForPhoto)
+                        <div class="mt-3 pt-3 border-t border-slate-100">
+                            <p class="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 text-green-500">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                                Foto Stok Sampai
+                            </p>
+                            <div class="flex items-start gap-3">
+                                <button type="button"
+                                    onclick="openArrivalPhotoPreview('{{ route('private.file', ['path' => $stockOutForPhoto->arrival_photo]) }}')"
+                                    class="flex-shrink-0 group">
+                                    <img src="{{ route('private.file', ['path' => $stockOutForPhoto->arrival_photo]) }}"
+                                        alt="Foto stok sampai"
+                                        class="w-16 h-16 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
+                                </button>
+                                <div class="text-xs text-slate-500">
+                                    @if ($stockOutForPhoto->arrival_photo_at)
+                                        <p>{{ $stockOutForPhoto->arrival_photo_at->translatedFormat('d M Y, H:i') }}</p>
+                                    @endif
+                                    @if ($stockOutForPhoto->arrivalPhotographer)
+                                        <p>oleh <span class="font-medium text-slate-700">{{ $stockOutForPhoto->arrivalPhotographer->name }}</span></p>
+                                    @endif
+                                    <p class="mt-1">
+                                        <button type="button"
+                                            onclick="openArrivalPhotoPreview('{{ route('private.file', ['path' => $stockOutForPhoto->arrival_photo]) }}')"
+                                            class="text-blue-600 hover:underline">
+                                            Lihat lebih besar
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
             </div>
@@ -165,3 +204,37 @@
     </div>
 
 @endif
+
+{{-- Modal preview foto stok sampai --}}
+<div id="arrivalPhotoPreviewModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+    onclick="closeArrivalPhotoPreview()">
+    <div class="relative max-w-lg w-full" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeArrivalPhotoPreview()"
+            class="absolute -top-3 -right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 shadow transition z-10">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <img id="arrivalPhotoPreviewImg" src="" alt="Foto stok sampai"
+            class="w-full rounded-xl shadow-2xl object-contain max-h-[80vh]">
+    </div>
+</div>
+
+<script>
+    window.openArrivalPhotoPreview = function(url) {
+        document.getElementById('arrivalPhotoPreviewImg').src = url;
+        document.getElementById('arrivalPhotoPreviewModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeArrivalPhotoPreview = function() {
+        document.getElementById('arrivalPhotoPreviewModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeArrivalPhotoPreview();
+        }
+    });
+</script>

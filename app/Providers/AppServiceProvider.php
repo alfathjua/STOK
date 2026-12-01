@@ -21,8 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Trust proxy headers untuk ngrok dan reverse proxy lainnya
-        if (app()->environment('local')) {
+        // Force HTTPS hanya jika request dari proxy (ngrok, cloudflare, dll)
+        // Jangan force HTTPS di localhost/artisan serve biasa
+        if (request()->server->has('HTTP_X_FORWARDED_PROTO')) {
             URL::forceScheme('https');
 
             // Set trusted proxies untuk ngrok

@@ -15,6 +15,9 @@ class StockOut extends Model
         'map_url',
         'qty',
         'price',
+        'arrival_photo',
+        'arrival_photo_at',
+        'arrival_photo_by',
     ];
 
     protected function casts(): array
@@ -22,6 +25,7 @@ class StockOut extends Model
         return [
             'qty' => 'integer',
             'price' => 'decimal:2',
+            'arrival_photo_at' => 'datetime',
         ];
     }
 
@@ -50,10 +54,26 @@ class StockOut extends Model
     }
 
     /**
+     * User tim lapangan yang memotret konfirmasi sampai.
+     */
+    public function arrivalPhotographer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'arrival_photo_by');
+    }
+
+    /**
      * Total nilai pengeluaran ini.
      */
     public function getTotalValueAttribute(): float
     {
         return (float) $this->qty * (float) $this->price;
+    }
+
+    /**
+     * Apakah stok keluar ini sudah dikonfirmasi sampai dengan foto.
+     */
+    public function getHasArrivalPhotoAttribute(): bool
+    {
+        return ! empty($this->arrival_photo);
     }
 }

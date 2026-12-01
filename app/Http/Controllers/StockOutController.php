@@ -101,7 +101,7 @@ class StockOutController extends Controller
     {
         $search = $request->query('search', '');
 
-        $stockOuts = StockOut::with(['detailStock', 'user'])
+        $stockOuts = StockOut::with(['detailStock', 'user', 'arrivalPhotographer'])
             ->when($search !== '', function ($q) use ($search) {
                 $numericId = (int) preg_replace('/[^0-9]/', '', $search);
                 $q->whereHas('detailStock', function ($d) use ($search, $numericId) {

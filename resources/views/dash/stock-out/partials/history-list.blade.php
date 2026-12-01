@@ -27,7 +27,8 @@
                     <th class="py-3 pr-4">Harga Satuan</th>
                     <th class="py-3 pr-4">Total Nilai</th>
                     <th class="py-3 pr-4">Dicatat Oleh</th>
-                    <th class="py-3">Tanggal</th>
+                    <th class="py-3 pr-4">Tanggal</th>
+                    <th class="py-3">Bukti Sampai</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -78,6 +79,23 @@
                         </td>
                         <td class="py-3 text-slate-500 text-xs whitespace-nowrap">
                             {{ $out->created_at->translatedFormat('d M Y, H:i') }}
+                        </td>
+                        <td class="py-3">
+                            @if ($out->has_arrival_photo)
+                                <button type="button"
+                                    onclick="openHistoryArrivalPhoto('{{ route('private.file', ['path' => $out->arrival_photo]) }}', '{{ addslashes($out->arrivalPhotographer?->name ?? '') }}', '{{ $out->arrival_photo_at?->translatedFormat('d M Y, H:i') ?? '' }}')"
+                                    class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 border border-blue-200 hover:border-blue-400 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition"
+                                    title="Lihat foto stok sampai">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                    </svg>
+                                    Foto
+                                </button>
+                            @else
+                                <span class="text-slate-300 text-xs">Belum ada</span>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -136,6 +154,21 @@
                         Lihat Lokasi di Peta
                     </a>
                 @endif
+
+                @if ($out->has_arrival_photo)
+                    <div class="mt-2 pt-2 border-t border-slate-100">
+                        <button type="button"
+                            onclick="openHistoryArrivalPhoto('{{ route('private.file', ['path' => $out->arrival_photo]) }}', '{{ addslashes($out->arrivalPhotographer?->name ?? '') }}', '{{ $out->arrival_photo_at?->translatedFormat('d M Y, H:i') ?? '' }}')"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                            </svg>
+                            Foto Stok Sampai
+                        </button>
+                    </div>
+                @endif
             </div>
         @endforeach
     </div>
@@ -155,3 +188,48 @@
                 {{ number_format($grandTotal, 0, ',', '.') }}</strong></span>
     </div>
 @endif
+
+{{-- Modal foto stok sampai --}}
+<div id="historyArrivalModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+    onclick="closeHistoryArrivalPhoto()">
+    <div class="relative max-w-sm w-full bg-white rounded-2xl shadow-xl overflow-hidden"
+        onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-800">Bukti Stok Sampai</h3>
+                <p id="historyArrivalMeta" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeHistoryArrivalPhoto()"
+                class="text-slate-400 hover:text-slate-600 transition p-1 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-4">
+            <img id="historyArrivalImg" src="" alt="Foto stok sampai"
+                class="w-full rounded-xl object-contain max-h-96">
+        </div>
+    </div>
+</div>
+
+<script>
+    window.openHistoryArrivalPhoto = function(url, takenBy, takenAt) {
+        document.getElementById('historyArrivalImg').src = url;
+        const meta = [];
+        if (takenAt) { meta.push(takenAt); }
+        if (takenBy) { meta.push('oleh ' + takenBy); }
+        document.getElementById('historyArrivalMeta').textContent = meta.join(' · ');
+        document.getElementById('historyArrivalModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeHistoryArrivalPhoto = function() {
+        document.getElementById('historyArrivalModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { closeHistoryArrivalPhoto(); }
+    });
+</script>

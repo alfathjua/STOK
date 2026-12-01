@@ -64,19 +64,19 @@ class StockInController extends Controller
     {
         $request->validate([
             'stock_origin' => ['required', 'string', 'max:255'],
-            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'proof' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.item_name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.qty' => ['required', 'numeric', 'min:1'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'receipts.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         DB::transaction(function () use ($request): void {
             $proofPath = null;
-            if ($request->hasFile('proof')) {
-                $proofPath = $this->compressAndStore($request->file('proof'), 'proof');
+            if ($request->filled('proof') && str_starts_with($request->input('proof'), 'data:image')) {
+                $proofPath = $this->compressAndStoreBase64($request->input('proof'), 'proof');
             }
 
             /** @var User $user */
@@ -143,11 +143,11 @@ class StockInController extends Controller
         $this->authorizeStockIn($stockIn);
         $request->validate([
             'stock_origin' => ['required', 'string', 'max:255'],
-            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'proof' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.item_name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.qty' => ['required', 'numeric', 'min:1'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'receipts.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -155,11 +155,11 @@ class StockInController extends Controller
         DB::transaction(function () use ($request, $stockIn): void {
             $data = ['stock_origin' => $request->stock_origin];
 
-            if ($request->hasFile('proof')) {
+            if ($request->filled('proof') && str_starts_with($request->input('proof'), 'data:image')) {
                 if ($stockIn->proof) {
                     Storage::disk('local')->delete($stockIn->proof);
                 }
-                $data['proof'] = $this->compressAndStore($request->file('proof'), 'proof');
+                $data['proof'] = $this->compressAndStoreBase64($request->input('proof'), 'proof');
             }
 
             $stockIn->update($data);
@@ -317,6 +317,74 @@ class StockInController extends Controller
                 ]);
             }
         }
+    }
+
+    /**
+     * Compress a base64-encoded image to <100 KB WebP using PHP GD.
+     * Accepts data URIs like "data:image/jpeg;base64,...".
+     *
+     * @param  string  $directory  e.g. 'proof'
+     * @return string Stored path relative to the disk root
+     */
+    private function compressAndStoreBase64(string $dataUri, string $directory): string
+    {
+        // Ambil bagian base64 setelah koma
+        $base64Data = substr($dataUri, strpos($dataUri, ',') + 1);
+        $binaryData = base64_decode($base64Data, strict: true);
+
+        if ($binaryData === false || strlen($binaryData) < 10) {
+            abort(422, 'Data gambar tidak valid.');
+        }
+
+        // Buat file sementara, decode dengan GD
+        $tmpPath = tempnam(sys_get_temp_dir(), 'proof_');
+        file_put_contents($tmpPath, $binaryData);
+
+        $source = @imagecreatefromstring($binaryData);
+
+        if (! $source) {
+            @unlink($tmpPath);
+            abort(422, 'Gagal memproses gambar. Pastikan data kamera valid.');
+        }
+
+        @unlink($tmpPath);
+
+        $origW = imagesx($source);
+        $origH = imagesy($source);
+        $maxSide = 1280;
+
+        if ($origW > $maxSide || $origH > $maxSide) {
+            if ($origW >= $origH) {
+                $newW = $maxSide;
+                $newH = (int) round($origH * ($maxSide / $origW));
+            } else {
+                $newH = $maxSide;
+                $newW = (int) round($origW * ($maxSide / $origH));
+            }
+            $canvas = imagecreatetruecolor($newW, $newH);
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+            imagedestroy($source);
+            $source = $canvas;
+        }
+
+        $quality = 80;
+        $targetBytes = 100 * 1024;
+
+        do {
+            ob_start();
+            imagewebp($source, null, $quality);
+            $webpData = ob_get_clean();
+            $quality -= 5;
+        } while (strlen($webpData) > $targetBytes && $quality >= 10);
+
+        imagedestroy($source);
+
+        $filename = Str::uuid().'.webp';
+        $storagePath = $directory.'/'.$filename;
+
+        Storage::disk('local')->put($storagePath, $webpData);
+
+        return $storagePath;
     }
 
     /**

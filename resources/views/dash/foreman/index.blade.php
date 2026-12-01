@@ -9,7 +9,7 @@
                 <div>
                     <h2 class="text-base sm:text-lg font-semibold text-slate-800">Data Mandor</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Daftar foreman terdaftar. Buat kunci agar foreman baru bisa mendaftar.
+                        Daftar mandor dan tim lapangan terdaftar. Buat kunci agar anggota baru bisa mendaftar.
                     </p>
                 </div>
                 <button type="button" id="btnGenerateKey" onclick="generateKey()"
@@ -58,7 +58,7 @@
                     </button>
                 </div>
                 <p class="text-xs text-green-500 mt-2">
-                    Bagikan kunci ini ke foreman. Kunci hanya berlaku 24 jam dan hanya bisa digunakan sekali.
+                    Bagikan kunci ini ke mandor atau tim lapangan. Kunci hanya berlaku 24 jam dan hanya bisa digunakan sekali.
                 </p>
             </div>
 
@@ -71,7 +71,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
                 </svg>
-                Link register foreman:
+                Link register mandor / tim lapangan:
                 <a href="{{ route('register') }}" target="_blank" class="text-blue-600 hover:underline font-medium">
                     {{ route('register') }}
                 </a>

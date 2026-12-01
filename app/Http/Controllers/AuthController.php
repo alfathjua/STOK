@@ -73,7 +73,7 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route($user->role === 'team' ? 'team.dashboard' : 'dashboard');
     }
 
     /**

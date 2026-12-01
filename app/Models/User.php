@@ -53,6 +53,26 @@ class User extends Authenticatable
      */
     public function getAvatarDirectoryAttribute(): string
     {
-        return $this->role === 'director' ? 'fp-director' : 'fp-foreman';
+        return match ($this->role) {
+            'director' => 'fp-director',
+            'team' => 'fp-team',
+            default => 'fp-foreman',
+        };
+    }
+
+    /**
+     * Apakah user ini adalah director.
+     */
+    public function isDirector(): bool
+    {
+        return $this->role === 'director';
+    }
+
+    /**
+     * Apakah user ini adalah foreman atau team (pengguna operasional).
+     */
+    public function isFieldUser(): bool
+    {
+        return in_array($this->role, ['foreman', 'team'], true);
     }
 }

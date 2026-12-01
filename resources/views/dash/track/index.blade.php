@@ -49,6 +49,6 @@
             @endif
         </form>
 
-        @include('dash.track.partials.list', ['logs' => $logs])
+        @include('dash.track.partials.list', ['logs' => $logs, 'arrivalPhotos' => $arrivalPhotos])
     </div>
 @endsection

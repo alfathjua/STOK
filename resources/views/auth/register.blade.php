@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Mandor | JaStock</title>
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes fadeIn {
             from {
@@ -40,7 +40,7 @@
                 <img src="{{ asset('logo.webp') }}" alt="JaStock" class="w-full h-full object-contain">
             </div>
             <h1 class="fade-in text-5xl font-bold text-white tracking-tight mb-3">JaStock</h1>
-            <p class="fade-in-d1 text-slate-300 text-base tracking-wide">Daftar sebagai Mandor / Foreman</p>
+            <p class="fade-in-d1 text-slate-300 text-base tracking-wide">Daftar sebagai Mandor / Tim Lapangan</p>
         </div>
 
         <div class="w-full lg:w-1/2 flex flex-col items-center justify-center px-6 py-10 sm:px-12 overflow-y-auto">
@@ -54,7 +54,7 @@
             </div>
 
             <div class="w-full max-w-sm">
-                <h2 class="text-2xl font-bold text-slate-800 mb-1">Daftar Mandor</h2>
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">Daftar Akun</h2>
                 <p class="text-sm text-slate-500 mb-6">Masukkan kunci yang diberikan direktur untuk mendaftar.</p>
 
                 @if ($errors->any())
@@ -85,6 +85,30 @@
                         @error('key')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Jenis Akun <span class="text-red-500">*</span>
+                        </label>
+                        <select id="role" name="role"
+                            class="w-full px-4 py-2.5 border rounded-lg text-slate-800 bg-white
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition
+                                  @error('role') border-red-400 @else border-slate-300 @enderror">
+                            <option value="" disabled {{ old('role') ? '' : 'selected' }}>Pilih jenis akun…</option>
+                            <option value="foreman" {{ old('role') === 'foreman' ? 'selected' : '' }}>
+                                Mandor / Tim Gudang
+                            </option>
+                            <option value="team" {{ old('role') === 'team' ? 'selected' : '' }}>
+                                Tim Lapangan
+                            </option>
+                        </select>
+                        @error('role')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                        <p class="text-xs text-slate-400 mt-1">
+                            Mandor / Tim Gudang mengelola stok di gudang. Tim Lapangan mengkonfirmasi pengiriman.
+                        </p>
                     </div>
 
                     <div>
@@ -241,7 +265,7 @@
                                 statusEl.textContent = '✓ Username tersedia';
                             } else {
                                 statusEl.className = 'text-xs mt-1 text-red-500';
-                                statusEl.textContent = '✕ Username sudah digunakan oleh foreman lain';
+                                statusEl.textContent = '✕ Username sudah digunakan';
                             }
                         });
                 }, 400);

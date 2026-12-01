@@ -60,23 +60,13 @@
 
             <div id="proofSection" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
                 <h3 class="text-sm font-semibold text-slate-700 mb-1">
-                    Foto Bukti Pembelian <span class="text-red-500">*</span>
+                    Potret pembelian barang <span class="text-red-500">*</span>
                 </h3>
-                <p class="text-xs text-slate-400 mb-4">Potret struk / nota saat transaksi di toko.</p>
-                <input type="file" id="proofInput" name="proof" accept="image/*" class="hidden"
-                    onchange="onProofFileSelected(this)">
-                <p id="proofError" class="hidden text-red-500 text-xs mb-3">Foto bukti pembelian wajib diunggah.</p>
+                <p class="text-xs text-slate-400 mb-4">Foto hanya bisa diambil langsung dari kamera.</p>
+                <input type="hidden" id="proofInput" name="proof" value="">
+                <p id="proofError" class="hidden text-red-500 text-xs mb-3">Foto pembelian barang wajib diambil.</p>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="document.getElementById('proofInput').click()"
-                        class="inline-flex items-center gap-2 border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="w-5 h-5 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
-                        </svg>
-                        Galeri
-                    </button>
                     <button type="button" onclick="openCamera('proof')"
                         class="inline-flex items-center gap-2 border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium px-4 py-2.5 rounded-lg transition">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -86,7 +76,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
                         </svg>
-                        Potret Pembelian
+                        Ambil Foto
                     </button>
                     <div id="proofPreviewWrap" style="display:none" class="relative inline-block">
                         <img id="proofPreview" src="" alt="Preview"
@@ -161,7 +151,7 @@
                                     <input type="number" name="items[{{ $i }}][qty]"
                                         value="{{ $detail->qty }}" min="1" placeholder="1"
                                         class="qty-input w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
-                                        oninput="calcTotal(this)">
+                                        oninput="stripLeadingZero(this)">
                                 </div>
                                 <div>
                                     <label class="sm:hidden text-xs text-slate-400 mb-0.5 block">Harga Satuan</label>
@@ -200,7 +190,7 @@
                                 <label class="sm:hidden text-xs text-slate-400 mb-0.5 block">Qty</label>
                                 <input type="number" name="items[0][qty]" min="1" placeholder="1"
                                     class="qty-input w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
-                                    oninput="calcTotal(this)">
+                                    oninput="stripLeadingZero(this)">
                             </div>
                             <div>
                                 <label class="sm:hidden text-xs text-slate-400 mb-0.5 block">Harga Satuan</label>
@@ -237,13 +227,13 @@
 
             <div id="receiptSection" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
                 <h3 class="text-sm font-semibold text-slate-700 mb-1">
-                    Foto Struk Barang <span class="text-red-500">*</span>
+                    Potret Barang <span class="text-red-500">*</span>
                 </h3>
                 <p class="text-xs text-slate-400 mb-1">
-                    Foto struk / bukti pembelian per item. Bisa lebih dari satu. Maks. 2 MB per file.
+                    Potret barang langsung dari kamera. Bisa lebih dari satu foto.
                 </p>
 
-                <p id="receiptError" class="hidden text-red-500 text-xs mb-3">Minimal satu foto struk wajib diunggah.</p>
+                <p id="receiptError" class="hidden text-red-500 text-xs mb-3">Minimal satu foto barang wajib diambil.</p>
                 @if ($isEdit && $stockIn->receipts->count())
                     <div id="existingReceiptsWrap" class="flex flex-wrap gap-2 mb-4">
                         @foreach ($stockIn->receipts as $receipt)
@@ -271,21 +261,9 @@
                 @endif
 
                 <div id="receiptPreviews" class="flex flex-wrap gap-2 mb-4"></div>
-                <input type="file" id="receiptGallery" accept="image/*" multiple class="hidden"
-                    onchange="addReceiptFromGallery(this)">
                 <div id="receiptFileInputs" class="hidden"></div>
 
                 <div class="flex flex-wrap gap-3">
-                    <button type="button" onclick="document.getElementById('receiptGallery').click()"
-                        class="inline-flex items-center gap-2 border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="w-5 h-5 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
-                        </svg>
-                        Galeri
-                    </button>
-
                     <button type="button" onclick="openCamera('receipt')"
                         class="inline-flex items-center gap-2 border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium px-4 py-2.5 rounded-lg transition">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -295,7 +273,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
                         </svg>
-                        Potret
+                        Ambil Foto
                     </button>
                 </div>
             </div>
@@ -408,13 +386,13 @@
 
             const proofInput = document.getElementById('proofInput');
             const proofExistingWrap = document.getElementById('proofExistingWrap');
-            const hasProofNew = proofInput && proofInput.files && proofInput.files.length > 0;
+            const hasProofNew = proofInput && proofInput.value.trim() !== '';
             const hasProofExisting = proofExistingWrap !== null;
             const proofErrorEl = document.getElementById('proofError');
             const proofSection = document.getElementById('proofSection');
 
             if (!hasProofNew && !hasProofExisting) {
-                errors.push('Foto Bukti Pembelian wajib diunggah.');
+                errors.push('Foto pembelian barang wajib diambil dari kamera.');
                 proofErrorEl.classList.remove('hidden');
                 proofSection.classList.add('border-red-300');
                 proofSection.classList.remove('border-slate-200');
@@ -431,7 +409,7 @@
             const receiptSection = document.getElementById('receiptSection');
 
             if (!hasReceiptNew && !hasReceiptExisting) {
-                errors.push('Foto Struk Barang wajib diunggah minimal satu.');
+                errors.push('Foto barang wajib diambil minimal satu.');
                 receiptErrorEl.classList.remove('hidden');
                 receiptSection.classList.add('border-red-300');
                 receiptSection.classList.remove('border-slate-200');
@@ -539,7 +517,7 @@
             <label class="sm:hidden text-xs text-slate-400 mb-0.5 block">Qty</label>
             <input type="number" name="items[${idx}][qty]" min="1" placeholder="1"
                    class="qty-input w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
-                   oninput="calcTotal(this)">
+                   oninput="stripLeadingZero(this)">
         </div>
         <div>
             <label class="sm:hidden text-xs text-slate-400 mb-0.5 block">Harga Satuan</label>
@@ -567,6 +545,13 @@
             if (document.querySelectorAll('.item-row').length <= 1) return;
             btn.closest('.item-row').remove();
             updateGrandTotal();
+        }
+
+        function stripLeadingZero(input) {
+            if (/^0\d/.test(input.value)) {
+                input.value = String(parseInt(input.value, 10));
+            }
+            calcTotal(input);
         }
 
         function calcTotal(input) {
@@ -611,7 +596,6 @@
         }
 
         function deleteProofPreview() {
-
             document.getElementById('proofExistingWrap').remove();
         }
 
@@ -702,107 +686,90 @@
             appendReceiptPreview(URL.createObjectURL(file), idx);
         }
 
-        function addReceiptFromGallery(input) {
-            if (!input.files) {
-                return;
+        let cameraStream = null;
+        let cameraContext = 'proof';
+
+        async function openCamera(context) {
+            cameraContext = context;
+            document.getElementById('cameraModalTitle').textContent =
+                context === 'proof' ? 'Potret Pembelian Barang' : 'Potret Barang';
+            setViewfinderMode();
+
+            document.getElementById('cameraModal').classList.remove('hidden');
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment'
+                    },
+                    audio: false,
+                });
+                document.getElementById('cameraStream').srcObject = cameraStream;
+            } catch {
+                closeCamera();
+                alert('Kamera tidak dapat diakses. Pastikan izin kamera sudah diberikan.');
             }
-            Array.from(input.files).forEach(file => addFileToForm(file));
-            input.value = '';
+        }
 
-            function syncReceiptInput() {}
-
-
-            let cameraStream = null;
-            let cameraContext = 'proof';
-
-            async function openCamera(context) {
-                cameraContext = context;
-                document.getElementById('cameraModalTitle').textContent =
-                    context === 'proof' ? 'Potret Bukti Pembelian' : 'Potret Struk';
-                setViewfinderMode();
-
-                document.getElementById('cameraModal').classList.remove('hidden');
-
-                try {
-                    cameraStream = await navigator.mediaDevices.getUserMedia({
-                        video: {
-                            facingMode: 'environment'
-                        },
-                        audio: false,
-                    });
-                    document.getElementById('cameraStream').srcObject = cameraStream;
-                } catch {
-                    closeCamera();
-                    alert('Kamera tidak dapat diakses. Pastikan izin kamera sudah diberikan.');
-                }
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
             }
+            document.getElementById('cameraModal').classList.add('hidden');
+            setViewfinderMode();
+        }
 
-            function closeCamera() {
-                if (cameraStream) {
-                    cameraStream.getTracks().forEach(t => t.stop());
-                    cameraStream = null;
-                }
-                document.getElementById('cameraModal').classList.add('hidden');
-                setViewfinderMode();
-            }
+        function setViewfinderMode() {
+            document.getElementById('viewfinderWrap').classList.remove('hidden');
+            document.getElementById('capturedWrap').classList.add('hidden');
+            document.getElementById('shootBtns').classList.remove('hidden');
+            document.getElementById('retakeBtns').classList.add('hidden');
+        }
 
-            function setViewfinderMode() {
-                document.getElementById('viewfinderWrap').classList.remove('hidden');
-                document.getElementById('capturedWrap').classList.add('hidden');
-                document.getElementById('shootBtns').classList.remove('hidden');
-                document.getElementById('retakeBtns').classList.add('hidden');
-            }
+        function setPreviewMode() {
+            document.getElementById('viewfinderWrap').classList.add('hidden');
+            document.getElementById('capturedWrap').classList.remove('hidden');
+            document.getElementById('shootBtns').classList.add('hidden');
+            document.getElementById('retakeBtns').classList.remove('hidden');
+        }
 
-            function setPreviewMode() {
-                document.getElementById('viewfinderWrap').classList.add('hidden');
-                document.getElementById('capturedWrap').classList.remove('hidden');
-                document.getElementById('shootBtns').classList.add('hidden');
-                document.getElementById('retakeBtns').classList.remove('hidden');
-            }
+        function shootPhoto() {
+            const video = document.getElementById('cameraStream');
+            const canvas = document.getElementById('cameraCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            document.getElementById('capturedPreview').src = canvas.toDataURL('image/jpeg', 0.92);
+            setPreviewMode();
+        }
 
-            function shootPhoto() {
-                const video = document.getElementById('cameraStream');
-                const canvas = document.getElementById('cameraCanvas');
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                canvas.getContext('2d').drawImage(video, 0, 0);
-                document.getElementById('capturedPreview').src = canvas.toDataURL('image/jpeg', 0.92);
-                setPreviewMode();
-            }
+        function retakePhoto() {
+            setViewfinderMode();
+        }
 
-            function retakePhoto() {
-                setViewfinderMode();
-            }
+        async function confirmPhoto() {
+            const canvas = document.getElementById('cameraCanvas');
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
-            async function confirmPhoto() {
-                const canvas = document.getElementById('cameraCanvas');
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-
+            if (cameraContext === 'proof') {
+                document.getElementById('proofInput').value = dataUrl;
+                document.getElementById('proofPreview').src = dataUrl;
+                document.getElementById('proofPreviewWrap').style.display = 'inline-block';
+                document.getElementById('proofError').classList.add('hidden');
+                document.getElementById('proofSection').classList.remove('border-red-300');
+                document.getElementById('proofSection').classList.add('border-slate-200');
+            } else {
                 const res = await fetch(dataUrl);
                 const blob = await res.blob();
-
-                if (cameraContext === 'proof') {
-                    const file = new File([blob], 'proof.jpg', {
-                        type: 'image/jpeg'
-                    });
-                    const dt = new DataTransfer();
-                    dt.items.add(file);
-                    document.getElementById('proofInput').files = dt.files;
-                    document.getElementById('proofPreview').src = dataUrl;
-                    document.getElementById('proofPreviewWrap').style.display = 'inline-block';
-                    document.getElementById('proofError').classList.add('hidden');
-                    document.getElementById('proofSection').classList.remove('border-red-300');
-                    document.getElementById('proofSection').classList.add('border-slate-200');
-
-                } else {
-                    const file = new File([blob], `receipt-${Date.now()}.jpg`, {
-                        type: 'image/jpeg'
-                    });
-                    addFileToForm(file);
-                }
-
-                closeCamera();
+                const file = new File([blob], `receipt-${Date.now()}.jpg`, {
+                    type: 'image/jpeg'
+                });
+                addFileToForm(file);
             }
+
+            closeCamera();
+        }
     </script>
 
 @endsection

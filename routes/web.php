@@ -8,6 +8,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockInController;
 use App\Http\Controllers\StockOutController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -79,5 +80,11 @@ Route::middleware('auth')->group(function () {
         // Data Mandor
         Route::get('/foreman', [ForemanController::class, 'index'])->name('foreman.index');
         Route::post('/foreman/generate-key', [ForemanController::class, 'generateKey'])->name('foreman.generate-key');
+    });
+
+    // Team-only
+    Route::middleware('role:team')->group(function () {
+        Route::get('/team', [TeamController::class, 'dashboard'])->name('team.dashboard');
+        Route::post('/team/arrival-photo/{stockOut}', [TeamController::class, 'storeArrivalPhoto'])->name('team.arrival-photo');
     });
 });

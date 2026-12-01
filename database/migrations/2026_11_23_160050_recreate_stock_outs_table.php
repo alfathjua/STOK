@@ -40,6 +40,14 @@ return new class extends Migration
             $table->integer('qty');
             $table->decimal('price', 12, 2);
 
+            // Foto konfirmasi pengiriman oleh tim lapangan
+            $table->string('arrival_photo')->nullable();
+            $table->timestamp('arrival_photo_at')->nullable();
+            $table->foreignId('arrival_photo_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
             $table->timestamps();
         });
     }

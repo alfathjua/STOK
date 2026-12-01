@@ -22,13 +22,14 @@ class RegisterController extends Controller
     }
 
     /**
-     * Proses register foreman.
+     * Proses register foreman/team.
      * Validasi kunci, buat user, tandai kunci sebagai terpakai, lalu login.
      */
     public function register(Request $request): RedirectResponse
     {
         $request->validate([
             'key' => ['required', 'string', 'size:6'],
+            'role' => ['required', 'string', 'in:foreman,team'],
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:50', 'alpha_dash',
                 'unique:users,username'],
@@ -53,7 +54,9 @@ class RegisterController extends Controller
                 ->withInput($request->except('password', 'password_confirmation'));
         }
 
-        // Buat user foreman — role diset secara eksplisit, bukan via mass assignment
+        $role = $request->input('role'); // 'foreman' atau 'team', sudah divalidasi
+
+        // Buat user — role diset secara eksplisit, bukan via mass assignment
         $user = User::create([
             'name' => $request->name,
             'username' => $request->username,
@@ -61,7 +64,7 @@ class RegisterController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        $user->role = 'foreman';
+        $user->role = $role;
         $user->save();
 
         // Tandai kunci sebagai terpakai
@@ -70,15 +73,15 @@ class RegisterController extends Controller
             'used_by' => $user->id,
         ]);
 
-        // Login langsung
+        // Login langsung, arahkan ke dashboard sesuai role
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route($role === 'team' ? 'team.dashboard' : 'dashboard');
     }
 
     /**
-     * AJAX: cek apakah username foreman sudah dipakai.
+     * AJAX: cek apakah username foreman/team sudah dipakai.
      */
     public function checkUsername(Request $request): JsonResponse
     {
@@ -89,7 +92,7 @@ class RegisterController extends Controller
         }
 
         $exists = User::where('username', $username)
-            ->where('role', 'foreman')
+            ->whereIn('role', ['foreman', 'team'])
             ->exists();
 
         return response()->json(['available' => ! $exists]);

@@ -1,6 +1,6 @@
-# JaStock - Sistem Manajemen Stok CV. Jada Team Sedaya
+# JaStock - Sistem Manajemen Stok CV. Jasa Team Sedaya
 
-JaStock adalah aplikasi web berbasis Laravel untuk mengelola stok barang masuk dan keluar di CV. Jada Team Sedaya. Aplikasi ini dirancang dengan dua peran utama: **Director** dan **Foreman (Mandor)**.
+JaStock adalah aplikasi web berbasis Laravel untuk mengelola stok barang masuk dan keluar di CV. Jasa Team Sedaya. Aplikasi ini dirancang dengan dua peran utama: **Director** dan **Foreman (Mandor)**.
 
 ## 📋 Daftar Isi
 
@@ -738,7 +738,7 @@ SESSION_DRIVER=database
 
 ## 📄 License
 
-Proprietary - CV. Jada Team Sedaya
+Proprietary - CV. Jasa Team Sedaya
 
 ---
 

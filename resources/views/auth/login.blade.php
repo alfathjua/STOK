@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk | JaStock</title>
     <link rel="icon" type="image/webp" href="{{ asset('favicon.webp') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes fadeIn {
             from {
@@ -44,7 +44,7 @@
                 <img src="{{ asset('logo.webp') }}" alt="JaStock" class="w-full h-full object-contain">
             </div>
             <h1 class="fade-in-d1 text-6xl font-bold text-white tracking-tight mb-4">JaStock</h1>
-            <p class="fade-in-d2 text-slate-300 text-lg tracking-wide">CV. Jada Team Sedaya</p>
+            <p class="fade-in-d2 text-slate-300 text-lg tracking-wide">CV. Jasa Team Sedaya</p>
         </div>
 
         <div class="w-full lg:w-1/2 flex flex-col items-center justify-center px-6 py-12 sm:px-12">
